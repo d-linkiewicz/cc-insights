@@ -52,6 +52,12 @@ class DashboardTest(unittest.TestCase):
     def test_script_tag_escaped(self):
         html = self.render_html({"2026-W51": full_week(files={"</script><b>x": 1})})
         self.assertNotIn("</script><b>", html)
+        self.assertIn("\\u003c/script>\\u003cb>x", html)
+
+    def test_html_comment_opener_escaped(self):
+        html = self.render_html({"2026-W51": full_week(files={"<!--<script>": 1})})
+        self.assertNotIn("<!--<script>", html)
+        self.assertIn("\\u003c!--\\u003cscript>", html)
 
     def test_sample_banner(self):
         weeks = {"2026-W51": full_week()}

@@ -202,8 +202,8 @@ def render(weeks: dict, out: Path, *, n_weeks: int = 8, sample: bool = False,
             "Use Claude Code for a while, run <code>cc-insights analyze</code>, and the charts appear here.</p>"
             "</section></main></body></html>")
     else:
-        # Escape "</" so file names cannot end the <script> element
-        page = template.replace("__DATA__", json.dumps(data, ensure_ascii=False).replace("</", "<\\/"))
+        # Escape every "<" so file names cannot end the <script> element or open "<!--"
+        page = template.replace("__DATA__", json.dumps(data, ensure_ascii=False).replace("<", "\\u003c"))
     if sample:
         page = page.replace("<main>", "<main>" + SAMPLE_BANNER, 1)
     out = Path(out)
