@@ -54,7 +54,7 @@ jobs:
       - name: Build demo dashboard
         run: cc-insights demo --out site/index.html
       - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: site
       - name: Deploy to GitHub Pages
