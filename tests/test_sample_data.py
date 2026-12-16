@@ -44,6 +44,14 @@ class SampleDataTest(unittest.TestCase):
         self.assertEqual(keys, sorted(keys))
         self.assertLess(keys.index("2026-W53"), keys.index("2027-W01"))
 
+    def test_streak_runs_across_year_boundary(self):
+        today = date(2027, 1, 13)
+        self.assertGreaterEqual(build_data(generate(today), today=today)["streak"]["current"], 5)
+
+    def test_replies_at_least_tool_calls(self):
+        for week in generate(TODAY).values():
+            self.assertGreaterEqual(sum(week["models"].values()), sum(week["tools"].values()))
+
     def test_no_private_paths(self):
         (self.tmp / "sample.json").write_text(json.dumps(generate(TODAY)), encoding="utf-8")
         self.assertEqual(scan(self.tmp), [])

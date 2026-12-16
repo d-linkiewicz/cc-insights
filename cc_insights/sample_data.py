@@ -13,7 +13,7 @@ from .schema import empty_week, to_json, week_key
 PROJECTS = {  # project -> (share of the work, typical files)
     "~/code/webshop": (0.40, ["src/cart.ts", "src/checkout.tsx", "src/api/orders.ts", "package.json",
                               "README.md"]),
-    "~/code/api-server": (0.30, ["app/main.py", "app/routes/users.py", "tests/test_users.py",
+    "~/code/api-server": (0.30, ["app/main.py", "app/config.py", "app/routes/users.py", "tests/test_users.py",
                                  "pyproject.toml"]),
     "~/code/data-notebooks": (0.18, ["sales.ipynb", "clean.py", "data/schema.sql"]),
     "~/code/portfolio": (0.12, ["index.html", "styles.css", "projects.md"]),
@@ -67,8 +67,8 @@ def _week(rng: random.Random, monday: dt.date, today: dt.date, trend: float, ind
     # Tools, files and shell commands scale with the number of messages
     w["tools"] = pick(rng, TOOL_MIX, messages * rng.randint(5, 7))
     w["bash"] = pick(rng, BASH_MIX, round(w["tools"]["Bash"] * 1.2))
-    w["skills"] = pick(rng, SKILLS, max(1, w["tools"]["Skill"]))
-    w["mcp"] = pick(rng, MCP_SERVERS, max(1, w["tools"]["MCP"]))
+    w["skills"] = pick(rng, SKILLS, w["tools"]["Skill"])
+    w["mcp"] = pick(rng, MCP_SERVERS, w["tools"]["MCP"])
     for project in pick(rng, projects, w["tools"]["Read"] + w["tools"]["Edit"] + w["tools"]["Write"]).elements():
         name = rng.choice(PROJECTS[project][1])
         w["files"][f"{project}/{name}"] += 1
@@ -98,15 +98,17 @@ def _week(rng: random.Random, monday: dt.date, today: dt.date, trend: float, ind
                                round(edits * rng.randint(3, 8))]
         w["cost_per_project"][project] = round(cost * share, 2)
     w["cost"] = round(sum(w["cost_per_project"].values()), 2)
-    w["models"] = pick(rng, MODELS, messages * rng.randint(3, 5))
+    # Every tool call needs an API reply, plus replies that only contain text
+    w["models"] = pick(rng, MODELS, round(sum(w["tools"].values()) * rng.uniform(1.1, 1.4)))
     w["subagent_tokens"] = w["tools"]["Agent"] * rng.randint(30000, 90000)
     w["response_time"] = rng.randint(18, 75)
     w["compactions"] = rng.randint(0, 4)
 
     # Quality: errors, rejections, interrupts
     w["tool_errors"] = collections.Counter({"Bash": rng.randint(4, 12), "Edit": rng.randint(1, 5),
-                                            "Read": rng.randint(0, 3),
-                                            "mcp__playwright__browser_click": rng.randint(0, 2)})
+                                            "Read": rng.randint(0, 3)})
+    if w["mcp"]["playwright"]:
+        w["tool_errors"]["mcp__playwright__browser_click"] = rng.randint(0, 2)
     w["tool_errors"] = +w["tool_errors"]
     w["errors"] = sum(w["tool_errors"].values())
     w["tool_rejections"] = pick(rng, {"Bash": 5, "Edit": 2, "Write": 1}, rng.randint(1, 5))
