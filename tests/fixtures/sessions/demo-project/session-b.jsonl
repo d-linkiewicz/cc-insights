@@ -1,0 +1,9 @@
+{"type":"user","sessionId":"sess-b","cwd":"/srv/demo/api","version":"2.1.1","timestamp":"2026-12-17T14:00:00Z","message":{"role":"user","content":[{"type":"text","text":"Search the handlers"}]}}
+{"type":"assistant","sessionId":"sess-b","cwd":"/srv/demo/api","version":"2.1.1","timestamp":"2026-12-17T14:00:40Z","message":{"id":"msg-b1","model":"claude-demo-2","role":"assistant","content":[{"type":"tool_use","id":"tu-b1","name":"Grep","input":{"pattern":"handler"}},{"type":"tool_use","id":"tu-b2","name":"mcp__demo-server__lookup","input":{}}],"usage":{"input_tokens":5,"output_tokens":5}}}
+{"type":"user","sessionId":"sess-b","cwd":"/srv/demo/api","timestamp":"2026-12-17T14:00:50Z","toolUseResult":"err","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"tu-b1","is_error":true,"content":"No such directory"}]}}
+{"type":"assistant","sessionId":"sess-b","cwd":"/srv/demo/api","isSidechain":true,"timestamp":"2026-12-17T14:01:00Z","message":{"id":"msg-b2","model":"claude-demo-2","role":"assistant","content":[],"usage":{"input_tokens":1,"output_tokens":2,"cache_creation_input_tokens":3,"cache_read_input_tokens":4}}}
+{"type":"system","subtype":"compact_boundary","sessionId":"sess-b","cwd":"/srv/demo/api","timestamp":"2026-12-17T14:02:00Z"}
+{"type":"user","sessionId":"sess-b","cwd":"/srv/demo/api","timestamp":"2026-12-17T14:03:00Z","message":{"role":"user","content":"[Request interrupted by user]"}}
+[1, 2, 3]
+{"type":"user","sessionId":"sess-b","cwd":"/srv/demo/api","timestamp":"not-a-date","message":{"role":"user","content":"x"}}
+{"type":"user","sessionId":"sess-b","timest
