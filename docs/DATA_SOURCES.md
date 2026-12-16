@@ -105,7 +105,7 @@ and `dashboard.py` renders them with a "Sample data" banner.
 
 ---
 
-## 4. Old flint-watch data → `migrate.py`
+## 4. Older German-key data → `migrate.py`
 
 `cc-insights migrate OLD_FILE` reads a data file with German keys and week keys `YYYY-KWnn`,
 renames keys to the English schema and week keys to `YYYY-Www`, and writes `weeks.json`.

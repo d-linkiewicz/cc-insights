@@ -1,4 +1,4 @@
-"""Convert data stored by flint-watch (German keys) into the cc-insights format."""
+"""Convert data files from the older German-key format into the cc-insights format."""
 
 import re
 

@@ -96,8 +96,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--open", action="store_true", help="open the dashboard in a browser")
     p.set_defaults(func=cmd_demo)
 
-    p = sub.add_parser("migrate", help="convert a flint-watch data file (German keys)")
-    p.add_argument("old_file", type=Path, metavar="OLD_FILE", help="flint-watch data file")
+    p = sub.add_parser("migrate", help="convert a data file from the older German-key format")
+    p.add_argument("old_file", type=Path, metavar="OLD_FILE", help="data file in the older German-key format")
     p.add_argument("--data-file", type=Path, default=DEFAULT_DATA_FILE,
                    help=f"target file (default: {DEFAULT_DATA_FILE})")
     p.add_argument("--force", action="store_true", help="overwrite an existing target file")

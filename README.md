@@ -47,8 +47,8 @@ More commands and flags:
 | Command | What it does |
 |---|---|
 | `cc-insights analyze [--sessions-dir DIR] [--data-file FILE]` | count session logs per week and merge them into the data file |
-| `cc-insights dashboard [--data-file FILE] [--out FILE] [--weeks N] [--no-open]` | render the dashboard (default: last 8 weeks) |
-| `cc-insights demo [--out FILE] [--today YYYY-MM-DD] [--open]` | render a dashboard from generated sample data |
+| `cc-insights dashboard [--data-file FILE] [--out FILE] [--weeks N] [--today YYYY-MM-DD] [--no-open]` | render the dashboard (default: last 8 weeks) |
+| `cc-insights demo [--out FILE] [--weeks N] [--today YYYY-MM-DD] [--open]` | render a dashboard from generated sample data |
 | `cc-insights migrate OLD_FILE [--data-file FILE] [--force]` | convert a data file from the older German-key format |
 
 ## Requirements
@@ -77,7 +77,7 @@ More commands and flags:
   so weeks survive after Claude Code deletes old logs.
 - `dashboard` embeds the data as escaped JSON into [template.html](cc_insights/template.html); charts are plain SVG and JavaScript.
 - `demo` builds the same page from [sample_data.py](cc_insights/sample_data.py) (fixed seed, dates relative to today).
-  GitHub Actions runs the tests on every push and deploys this demo to GitHub Pages.
+  GitHub Actions runs the tests on every push to `main` and every pull request, and deploys this demo to GitHub Pages.
 
 Which fields are read from the logs: [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md).
 
