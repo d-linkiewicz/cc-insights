@@ -43,7 +43,7 @@ def empty_week() -> dict:
     return {
         "tools": counter(),
         "heatmap": counter(),
-        # model -> [input, output, cache] tokens
+        # project -> [input, output, cache] tokens
         "tokens": collections.defaultdict(lambda: [0, 0, 0]),
         "sessions": {},
         "days": set(),
@@ -61,7 +61,7 @@ def empty_week() -> dict:
         "response_time": None,
         "project_minutes": counter(),
         "longest_session": None,
-        # extension -> [added, removed] lines
+        # project -> [added, removed] lines
         "lines": collections.defaultdict(lambda: [0, 0]),
         "commits": 0,
         "subagent_tokens": 0,
