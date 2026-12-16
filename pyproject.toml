@@ -6,6 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "cc-insights"
 version = "0.1.0"
 description = "A weekly dashboard of how you work with Claude Code"
+readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
