@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code insights</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781;
+  --grid: #e1e0d9; --axis: #c3c2b7; --border: #e1e0d9;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #008300;
+  --seq0: #eeede8; --seq1: #cde2fb; --seq2: #86b6ef; --seq3: #3987e5; --seq4: #1c5cab; --seq5: #0d366b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --border: #2c2c2a;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #0ca30c;
+    --seq0: #232322; --seq1: #104281; --seq2: #1c5cab; --seq3: #2a78d6; --seq4: #5598e7; --seq5: #9ec5f4;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+  --grid: #2c2c2a; --axis: #383835; --border: #2c2c2a;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #0ca30c;
+  --seq0: #232322; --seq1: #104281; --seq2: #1c5cab; --seq3: #2a78d6; --seq4: #5598e7; --seq5: #9ec5f4;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink);
+  font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+main { max-width: 1120px; margin: 0 auto; padding: 24px 16px 64px; }
+header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+h1 { font-size: 24px; margin: 0; }
+.sub { color: var(--ink-2); font-size: 13px; }
+h2 { font-size: 16px; margin: 0 0 2px; }
+.grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); margin-top: 16px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; min-width: 0; }
+.card.wide { grid-column: 1 / -1; }
+.tiles { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-top: 16px; }
+.tile { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+.tile .label { color: var(--ink-2); font-size: 13px; }
+.tile .value { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tile .delta { font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--ink-2); margin: 8px 0 4px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.hbars { display: grid; grid-template-columns: fit-content(40%) 1fr auto; gap: 6px 10px; align-items: center; margin-top: 10px; font-size: 13px; }
+.hbars .n { color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; direction: rtl; text-align: left; }
+.hbars .n.ltr { direction: ltr; }
+.hbars .track { height: 14px; }
+.hbars .bar { height: 14px; background: var(--s1); border-radius: 0 4px 4px 0; min-width: 2px; }
+.hbars .v { color: var(--ink); font-variant-numeric: tabular-nums; text-align: right; }
+.heat { display: grid; grid-template-columns: 28px repeat(24, 1fr); gap: 2px; margin-top: 10px; font-size: 11px; color: var(--muted); min-width: 560px; }
+.heat .c { aspect-ratio: 1; border-radius: 3px; background: var(--seq0); }
+.heat .h { text-align: center; }
+.scale { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--muted); margin-top: 8px; }
+.scale i { width: 16px; height: 10px; border-radius: 2px; display: inline-block; }
+[data-tip] { cursor: default; }
+[data-tip]:hover, [data-tip]:focus-visible { filter: brightness(1.15); outline: none; }
+#tip { position: fixed; pointer-events: none; background: var(--ink); color: var(--surface); padding: 6px 9px;
+  border-radius: 6px; font-size: 12px; white-space: pre; opacity: 0; transition: opacity .08s; z-index: 9; }
+details { margin-top: 10px; font-size: 13px; color: var(--ink-2); }
+summary { cursor: pointer; }
+table { border-collapse: collapse; margin-top: 8px; font-variant-numeric: tabular-nums; width: 100%; }
+th, td { padding: 3px 8px; border-bottom: 1px solid var(--grid); text-align: right; }
+th:first-child, td:first-child { text-align: left; white-space: nowrap; }
+.tabwrap { overflow-x: auto; }
+.empty { color: var(--muted); font-size: 13px; margin-top: 10px; }
+.note { color: var(--muted); font-size: 12px; margin-top: 6px; }
+.section { grid-column: 1 / -1; margin: 20px 0 -4px; font-size: 18px; border-top: 1px solid var(--border); padding-top: 20px; }
+.facts { display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: 13px; color: var(--ink-2); margin-top: 10px; }
+.facts b { color: var(--ink); font-weight: 600; }
+.banner { background: var(--s4); color: #0b0b0b; border-radius: 8px; padding: 8px 12px; margin-bottom: 16px; font-weight: 600; font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Claude Code insights</h1>
+    <div class="sub" id="status"></div>
+  </header>
+  <div class="tiles" id="tiles"></div>
+  <div class="grid">
+    <h2 class="section">Usage</h2>
+    <section class="card wide"><h2>Tool calls per week</h2><div class="sub">the 5 most used tools, the rest under “Other”</div><div id="tools"></div></section>
+    <section class="card"><h2>Active hours per week</h2><div class="sub">breaks over 30 minutes do not count</div><div id="hours"></div></section>
+    <section class="card"><h2>Errors, rejections, interrupts</h2><div class="sub">per week</div><div id="problems"></div></section>
+    <section class="card wide"><h2>When you work</h2><div class="sub">your messages by weekday and hour</div><div id="heat"></div></section>
+    <section class="card"><h2>Tokens per project</h2><div class="sub">input + output + cache, in millions</div><div id="projects"></div></section>
+    <section class="card"><h2>Models</h2><div class="sub">number of responses</div><div id="models"></div></section>
+
+    <h2 class="section">Conversations &amp; time</h2>
+    <section class="card wide"><h2>Your messages per day</h2><div class="sub">the last 28 days</div><div id="days"></div></section>
+    <section class="card"><h2>Rhythm per week</h2><div class="sub">messages, length, response time, session length</div><div id="rhythm"></div></section>
+    <section class="card"><h2>Active hours per project</h2><div id="project_hours"></div></section>
+
+    <h2 class="section">Code &amp; tools</h2>
+    <section class="card"><h2>Lines of code per week</h2><div class="sub">added and removed by Claude via Edit/Write</div><div id="lines"></div></section>
+    <section class="card"><h2>Lines of code per project</h2><div class="sub">added + removed</div><div id="lines_per_project"></div></section>
+    <section class="card wide"><h2>Commits, subagents, web, cache</h2><div class="sub">per week</div><div id="activity"></div></section>
+    <section class="card"><h2>Bash: most used commands</h2><div id="bash"></div></section>
+    <section class="card"><h2>Most used files</h2><div class="sub">read or edited</div><div id="files"></div></section>
+    <section class="card"><h2>File types</h2><div id="extensions"></div></section>
+    <section class="card"><h2>Skills per week</h2><div id="skills"></div></section>
+    <section class="card"><h2>MCP servers per week</h2><div id="mcp"></div></section>
+
+    <h2 class="section">Quality</h2>
+    <section class="card"><h2>Error rate per tool</h2><div class="sub">failed calls in percent</div><div id="error_rate"></div></section>
+    <section class="card"><h2>Repeated errors</h2><div class="sub">the same call fails several times in one session</div><div id="repeated_errors"></div></section>
+    <section class="card"><h2>Rejected per tool</h2><div class="sub">where you said no</div><div id="rejected_tools"></div></section>
+
+    <h2 class="section">Cost &amp; versions</h2>
+    <section class="card"><h2>Cost equivalent per week</h2><div class="sub">at API prices in US dollars – an estimate, not an actual bill</div><div id="cost"></div></section>
+    <section class="card"><h2>Cost equivalent per project</h2><div class="sub">US dollars, estimate</div><div id="cost_per_project"></div></section>
+    <section class="card wide"><h2>Claude Code versions</h2><div class="sub">sessions per week</div><div id="versions"></div></section>
+  </div>
+</main>
+<div id="tip" role="tooltip"></div>
+<script>
+const D = __DATA__;
+const fmt = n => n == null ? "–" : n.toLocaleString("en-US");
+const el = (tag, attrs = {}, text) => { const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text != null) e.textContent = text; return e; };
+const SVG = "http://www.w3.org/2000/svg";
+const sv = (tag, attrs = {}, text) => { const e = document.createElementNS(SVG, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text != null) e.textContent = text; return e; };
+const W = D.weeks.map(w => w === D.current_week ? w + "*" : w);
+const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+// ---------- Tooltip ----------
+const tip = document.getElementById("tip");
+function showTip(e, t) { tip.textContent = t; tip.style.opacity = 1;
+  const r = tip.getBoundingClientRect(); let x = e.clientX + 12, y = e.clientY + 12;
+  if (x + r.width > innerWidth - 8) x = e.clientX - r.width - 12;
+  if (y + r.height > innerHeight - 8) y = e.clientY - r.height - 12;
+  tip.style.left = x + "px"; tip.style.top = y + "px"; }
+document.addEventListener("pointermove", e => { const t = e.target.closest("[data-tip]");
+  if (t) showTip(e, t.dataset.tip); else tip.style.opacity = 0; });
+document.addEventListener("focusin", e => { const t = e.target.closest("[data-tip]"); if (!t) return;
+  const r = t.getBoundingClientRect(); showTip({clientX: r.right, clientY: r.top}, t.dataset.tip); });
+document.addEventListener("focusout", () => tip.style.opacity = 0);
+
+// ---------- Table view (for every chart) ----------
+function table(target, head, rows) {
+  const d = el("details"); d.append(el("summary", {}, "Show as table"));
+  const w = el("div", {class: "tabwrap"}), t = el("table"), tr = el("tr");
+  head.forEach(k => tr.append(el("th", {}, k))); t.append(tr);
+  rows.forEach(z => { const r = el("tr"); z.forEach(v => r.append(el("td", {}, typeof v === "number" ? fmt(v) : v))); t.append(r); });
+  w.append(t); d.append(w); target.append(d);
+}
+
+// ---------- Key figures ----------
+document.getElementById("status").textContent =
+  `Generated ${D.generated} · ${D.weeks[0]} to ${D.weeks.at(-1)} · * current week`;
+(function tiles() {
+  const box = document.getElementById("tiles"), v = D.comparison;
+  const fields = [["sessions", "Sessions"], ["hours", "Active hours"], ["messages", "Your messages"],
+                  ["tools", "Tool calls"], ["tokens", "Tokens (M)"], ["lines_added", "Lines added"],
+                  ["commits", "Commits"], ["cache", "Cache rate %"], ["response", "Response time (s, median)"],
+                  ["cost", "Cost equivalent $"]];
+  for (const [k, name] of fields) {
+    const t = el("div", {class: "tile"}); t.append(el("div", {class: "label"}, name));
+    if (v) {
+      const a = v.a[k], b = v.b[k];
+      t.append(el("div", {class: "value"}, fmt(b)));
+      let d = "–";
+      if (a && b != null) { const p = (b - a) / a; d = `${Math.abs(p) < .05 ? "→" : p > 0 ? "↑" : "↓"} ${p > 0 ? "+" : ""}${Math.round(p * 100)} % vs ${v.previous}`; }
+      t.append(el("div", {class: "delta"}, `${v.last} · ${d}`));
+    }
+    box.append(t);
+  }
+  const s = el("div", {class: "tile"}); s.append(el("div", {class: "label"}, "Streak"));
+  s.append(el("div", {class: "value"}, `${D.streak.current} days`));
+  s.append(el("div", {class: "delta"}, `record ${D.streak.record} · ${D.streak.days} active days`));
+  box.append(s);
+})();
+
+// ---------- Columns (single or stacked) ----------
+function columns(target, series, unit, labels = W) {
+  // Width = real card width, so the text stays 11px everywhere
+  const H = 220, L = 44, R = 8, T = 16, B = 24, width = Math.max(300, target.clientWidth || 640);
+  const n = labels.length, band = (width - L - R) / n, bw = Math.min(24, band * 0.6);
+  const sums = labels.map((_, i) => series.reduce((s, x) => s + (x.values[i] || 0), 0));
+  const max = Math.max(1, ...sums), step = nice(max / 4), top = Math.ceil(max / step) * step;
+  const y = v => T + (H - T - B) * (1 - v / top);
+  const s = sv("svg", {viewBox: `0 0 ${width} ${H}`, role: "img"});
+  for (let v = 0; v <= top; v += step) {
+    s.append(sv("line", {x1: L, x2: width - R, y1: y(v), y2: y(v), stroke: v ? "var(--grid)" : "var(--axis)", "stroke-width": 1}));
+    s.append(sv("text", {x: L - 6, y: y(v) + 4, "text-anchor": "end"}, short(v)));
+  }
+  labels.forEach((w, i) => {
+    const x = L + band * i + (band - bw) / 2;
+    if (n <= 12 || (n - 1 - i) % 7 === 0) s.append(sv("text", {x: x + bw / 2, y: H - 6, "text-anchor": "middle"}, w));
+    let base = 0; const parts = series.map(se => ({se, v: se.values[i] || 0})).filter(t => t.v > 0);
+    parts.forEach((t, j) => {
+      const gap = j > 0 ? 2 : 0;  // 2px gap between segments
+      const y0 = y(base), y1 = y(base + t.v), last = j === parts.length - 1;
+      const h = Math.max(0, y0 - y1 - gap);
+      const r = last ? Math.min(4, h) : 0;
+      const path = `M${x},${y0 - gap} V${y0 - gap - h + r} q0,${-r} ${r},${-r} H${x + bw - r} q${r},0 ${r},${r} V${y0 - gap} Z`;
+      s.append(sv("path", {d: path, fill: t.se.color, tabindex: 0,
+        "data-tip": `${w}\n${series.length > 1 ? t.se.name + ": " : ""}${fmt(t.v)} ${unit}` + (series.length > 1 ? `\nTotal: ${fmt(sums[i])}` : "")}));
+      base += t.v;
+    });
+    if (series.length > 1 || i === n - 1) s.append(sv("text", {x: x + bw / 2, y: y(sums[i]) - 5, "text-anchor": "middle"}, i === n - 1 || series.length === 1 ? fmt(sums[i]) : ""));
+  });
+  if (series.length > 1) {
+    const lg = el("div", {class: "legend"});
+    series.forEach(se => { const it = el("span"); const sw = el("i"); sw.style.background = se.color; it.append(sw, se.name); lg.append(it); });
+    target.append(lg);
+  }
+  target.append(s);
+  table(target, ["Week", ...series.map(x => x.name), ...(series.length > 1 ? ["Total"] : [])],
+    labels.map((w, i) => [w, ...series.map(x => x.values[i] ?? "–"), ...(series.length > 1 ? [sums[i]] : [])]));
+}
+function nice(x) { const p = 10 ** Math.floor(Math.log10(x || 1)), f = x / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; }
+function short(v) { return v >= 10000 ? (v / 1000).toLocaleString("en-US") + "K" : v.toLocaleString("en-US"); }
+
+const COLORS = ["var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)", "var(--s5)", "var(--s6)"];
+columns(document.getElementById("tools"), D.tool_stack.map((x, i) => ({...x, color: COLORS[i]})), "calls");
+
+const hourValues = D.per_week.map(k => k.hours);
+columns(document.getElementById("hours"), [{name: "Active hours", values: hourValues, color: "var(--s1)"}], "h");
+if (hourValues.some(v => v == null))
+  document.getElementById("hours").append(el("div", {class: "note"}, "Weeks without a column were stored before session tracking existed."));
+
+// ---------- Problems as a table (three small numbers per week) ----------
+(function () {
+  const z = document.getElementById("problems"), t = el("table"), head = el("tr");
+  ["Week", "Errors", "Rejected", "Interrupted", "Sessions", "Longest (min)"].forEach(k => head.append(el("th", {}, k)));
+  t.append(head);
+  D.per_week.forEach((k, i) => { const r = el("tr");
+    [W[i], k.errors, k.rejected, k.interrupts, k.sessions, k.longest].forEach(v => r.append(el("td", {}, typeof v === "string" ? v : fmt(v))));
+    t.append(r); });
+  const w = el("div", {class: "tabwrap"}); w.append(t); z.append(w);
+  z.append(el("div", {class: "note"}, "Errors: a tool call failed · rejected: you said no · interrupted: you stopped a response"));
+})();
+
+// ---------- Heatmap ----------
+(function () {
+  const z = document.getElementById("heat"), g = el("div", {class: "heat"});
+  const max = Math.max(1, ...D.heatmap.flat());
+  g.append(el("div"));
+  for (let h = 0; h < 24; h++) g.append(el("div", {class: "h"}, h % 3 === 0 ? String(h) : ""));
+  D.heatmap.forEach((row, d) => {
+    g.append(el("div", {}, WEEKDAYS[d]));
+    row.forEach((v, h) => { const c = el("div", {class: "c", tabindex: 0, "data-tip": `${WEEKDAYS[d]}, ${h}:00–${h + 1}:00\n${fmt(v)} messages`});
+      c.style.background = v ? `var(--seq${Math.max(1, Math.ceil(v / max * 5))})` : "var(--seq0)"; g.append(c); });
+  });
+  const hw = el("div", {class: "tabwrap"}); hw.append(g); z.append(hw);
+  const sk = el("div", {class: "scale"}); sk.append("few");
+  for (let i = 1; i <= 5; i++) { const s = el("i"); s.style.background = `var(--seq${i})`; sk.append(s); }
+  sk.append("many"); z.append(sk);
+  table(z, ["Day", ...Array.from({length: 24}, (_, h) => String(h))], D.heatmap.map((r, d) => [WEEKDAYS[d], ...r]));
+})();
+
+// ---------- Horizontal bars ----------
+function bars(id, list, unit, paths = false, share = true) {
+  const z = document.getElementById(id);
+  if (!list.length) { z.append(el("div", {class: "empty"}, "No data yet.")); return; }
+  const max = Math.max(...list.map(x => x.value)) || 1, sum = list.reduce((s, x) => s + x.value, 0) || 1, g = el("div", {class: "hbars"});
+  list.forEach(x => {
+    g.append(el("div", {class: paths ? "n" : "n ltr", title: x.name}, paths ? "‎" + x.name : x.name));
+    const tr = el("div", {class: "track"}), b = el("div", {class: "bar", tabindex: 0, "data-tip": `${x.name}\n${fmt(x.value)} ${unit}`});
+    b.style.width = (x.value / max * 100) + "%"; tr.append(b); g.append(tr);
+    g.append(el("div", {class: "v"}, fmt(x.value)));
+  });
+  z.append(g);
+  table(z, ["Name", unit, ...(share ? ["Share"] : [])],
+    list.map(x => [x.name, x.value, ...(share ? [Math.round(x.value / sum * 100) + " %"] : [])]));
+}
+bars("bash", D.bash, "calls");
+bars("projects", D.projects, "M tokens", true);
+bars("files", D.files, "accesses", true);
+bars("extensions", D.extensions, "accesses");
+bars("models", D.models, "responses");
+
+// ---------- Skills and MCP: table per week ----------
+function perWeek(id, rows) {
+  const z = document.getElementById(id);
+  if (!rows.length) { z.append(el("div", {class: "empty"}, "Not used in this period.")); return; }
+  const t = el("table"), head = el("tr");
+  ["Name", ...W, "Total"].forEach(k => head.append(el("th", {}, k))); t.append(head);
+  rows.forEach(x => { const r = el("tr");
+    [x.name, ...x.values.map(v => v || "·"), x.sum].forEach(v => r.append(el("td", {}, typeof v === "number" ? fmt(v) : v)));
+    t.append(r); });
+  const w = el("div", {class: "tabwrap"}); w.append(t); z.append(w);
+}
+perWeek("skills", D.skills);
+perWeek("mcp", D.mcp);
+
+// ---------- Values stored only by the extended analysis ----------
+const OLD = "Weeks showing “–” were stored before these values were tracked.";
+function weekTable(id, cols, note) {
+  const z = document.getElementById(id), t = el("table"), head = el("tr");
+  ["Week", ...cols.map(c => c[1])].forEach(k => head.append(el("th", {}, k))); t.append(head);
+  D.per_week.forEach((k, i) => { const r = el("tr");
+    [W[i], ...cols.map(c => k[c[0]] == null ? "–" : (c[2] ? c[2](k[c[0]]) : k[c[0]]))]
+      .forEach(v => r.append(el("td", {}, typeof v === "number" ? fmt(v) : v)));
+    t.append(r); });
+  const w = el("div", {class: "tabwrap"}); w.append(t); z.append(w);
+  z.append(el("div", {class: "note"}, note ? note + " " + OLD : OLD));
+}
+
+columns(document.getElementById("days"), [{name: "Messages", values: D.days.map(t => t.value), color: "var(--s1)"}],
+        "messages", D.days.map(t => t.name));
+
+(function () {
+  const z = document.getElementById("rhythm"), f = el("div", {class: "facts"});
+  if (D.longest_session) { const [m, p, day] = D.longest_session, b = el("span");
+    b.append("Longest session: ", el("b", {}, `${Math.floor(m / 60)} h ${m % 60} min`), ` in ${p} on ${day}`); f.append(b); }
+  const perDay = D.heatmap.map(r => r.reduce((a, b) => a + b, 0));
+  const best = perDay.indexOf(Math.max(...perDay)), b2 = el("span");
+  b2.append("Busiest weekday: ", el("b", {}, WEEKDAYS[best]), ` (${fmt(perDay[best])} messages)`); f.append(b2);
+  z.append(f);
+})();
+weekTable("rhythm", [["messages", "Msgs"], ["per_day", "Per day"], ["msg_length", "Avg chars"],
+  ["response", "Response", v => v < 90 ? v + " s" : (v / 60).toFixed(1) + " min"], ["avg_session", "Avg session", v => v + " min"]],
+  "Per day: per active day · Response: median time until Claude is done.");
+bars("project_hours", D.project_hours, "hours", true);
+
+columns(document.getElementById("lines"), [
+  {name: "added", values: D.per_week.map(k => k.lines_added), color: "var(--s1)"},
+  {name: "removed", values: D.per_week.map(k => k.lines_removed), color: "var(--s2)"}], "lines");
+bars("lines_per_project", D.lines_per_project, "lines", true);
+weekTable("activity", [["commits", "Commits"], ["agents", "Subagents"], ["agent_tokens", "Their tokens (M)"],
+  ["web", "Web searches/fetches"], ["compactions", "Compactions"], ["cache", "Cache rate", v => v + " %"]],
+  "Compaction: a session got too long and was summarized · Cache rate: share of input read from the cache.");
+
+bars("error_rate", D.error_rate, "% errors", false, false);
+bars("repeated_errors", D.repeated_errors, "failed attempts", false, false);
+bars("rejected_tools", D.rejected_tools, "rejections");
+
+columns(document.getElementById("cost"), [{name: "Cost equivalent", values: D.per_week.map(k => k.cost), color: "var(--s1)"}], "$");
+bars("cost_per_project", D.cost_per_project, "$", true);
+perWeek("versions", D.versions);
+</script>
+</body>
+</html>
