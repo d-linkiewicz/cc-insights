@@ -1,0 +1,5 @@
+{"type":"user","sessionId":"sess-odd","cwd":"/srv/demo/webshop","timestamp":"2026-12-02T09:00:00Z","message":"x"}
+{"type":"assistant","sessionId":"sess-odd","cwd":"/srv/demo/webshop","timestamp":"2026-12-02T09:00:10Z","message":{"id":"msg-odd1","role":"assistant","content":[],"usage":[1]}}
+{"type":"cost-state","sessionId":"sess-odd","totalCostUSD":"1.2"}
+{"type":"user","sessionId":"sess-odd","cwd":"/srv/demo/webshop","timestamp":"2026-12-02T09:00:20Z","toolUseResult":{},"message":{"role":"user","content":[{"type":"tool_result","tool_use_id":["x"],"is_error":true,"content":"boom"}]}}
+{"type":"user","sessionId":"sess-odd","cwd":"/srv/demo/webshop","timestamp":"2026-12-02T09:01:00Z","message":{"role":"user","content":"Show the open orders"}}

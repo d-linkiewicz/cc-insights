@@ -68,6 +68,14 @@ class ReadSessionsTest(unittest.TestCase):
     def test_week_has_all_fields(self):
         self.assertEqual(set(self.w), set(FIELDS))
 
+    def test_skips_unexpected_shapes(self):
+        # session-odd.jsonl: valid JSON with odd shapes must not abort the run
+        w = self.weeks["2026-W49"]
+        self.assertEqual(sum(w["heatmap"].values()), 1)
+        self.assertEqual(w["chars"], len("Show the open orders"))
+        self.assertEqual(w["days"], {"2026-12-02"})
+        self.assertEqual(w["cost"], 1.2)
+
     def test_missing_dir_returns_empty(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertEqual(analyze.read_sessions(Path(tmp) / "nope"), {})

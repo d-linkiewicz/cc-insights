@@ -138,16 +138,18 @@ def read_sessions(sessions_dir: Path) -> dict[str, dict]:
     session_project, session_version, cost = {}, {}, {}
     tool_names = {}                                # tool_use_id -> (name, input)
     error_runs = collections.defaultdict(list)     # (session, call) -> [week, ...]
-    for e in _events(Path(sessions_dir)):
+
+    def count_event(e):
+        """Count one event; raises on unexpected shapes, the caller skips those."""
         if e.get("type") == "cost-state" and e.get("sessionId"):
-            cost[e["sessionId"]] = max(cost.get(e["sessionId"], 0), e.get("totalCostUSD") or 0)
-            continue
+            cost[e["sessionId"]] = max(cost.get(e["sessionId"], 0), float(e.get("totalCostUSD") or 0))
+            return
         if not e.get("timestamp"):
-            continue
+            return
         try:
             time = dt.datetime.fromisoformat(str(e["timestamp"]).replace("Z", "+00:00")).astimezone()
         except ValueError:
-            continue
+            return
         w = weeks[week_key(time)]
         sid = e.get("sessionId")
         if sid and not e.get("isSidechain"):
@@ -180,10 +182,10 @@ def read_sessions(sessions_dir: Path) -> dict[str, dict]:
                         w["errors"] += 1
                         w["tool_errors"][name] += 1
                         error_runs[(sid, error_label(name, tool_input))].append(week_key(time))
-            continue
+            return
 
         if e.get("type") != "assistant":
-            continue
+            return
         if not e.get("isSidechain"):
             turns[sid].append((time, "a"))
         for part in msg.get("content") or []:
@@ -202,6 +204,12 @@ def read_sessions(sessions_dir: Path) -> dict[str, dict]:
             if e.get("isSidechain"):
                 w["subagent_tokens"] += sum(usage.get(k, 0) for k in (
                     "input_tokens", "output_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"))
+
+    for e in _events(Path(sessions_dir)):
+        try:
+            count_event(e)
+        except (AttributeError, TypeError, ValueError, KeyError):
+            continue  # valid JSON with an unexpected shape: skip this event
 
     # Every session counts in the week it started
     for sid, times in session_times.items():
