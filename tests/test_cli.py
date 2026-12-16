@@ -85,6 +85,16 @@ class CliTest(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("2026-W50", target.read_text(encoding="utf-8"))
 
+    def test_migrate_bad_input_file(self):
+        target = self.tmp / "weeks.json"
+        code, _ = quiet(["migrate", str(self.tmp / "missing.json"), "--data-file", str(target)])
+        self.assertEqual(code, 1)
+        broken = self.tmp / "broken.json"
+        broken.write_text("{not json", encoding="utf-8")
+        code, _ = quiet(["migrate", str(broken), "--data-file", str(target)])
+        self.assertEqual(code, 1)
+        self.assertFalse(target.exists())
+
     def test_python_m_help(self):
         result = subprocess.run([sys.executable, "-m", "cc_insights", "--help"],
                                 capture_output=True, text=True, cwd=Path(__file__).parent.parent)

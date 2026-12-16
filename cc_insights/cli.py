@@ -56,7 +56,12 @@ def cmd_migrate(args) -> int:
     if args.data_file.exists() and not args.force:
         print(f"{args.data_file} already exists; use --force to overwrite.", file=sys.stderr)
         return 1
-    weeks = migrate.convert(json.loads(args.old_file.read_text(encoding="utf-8")))
+    try:
+        old = json.loads(args.old_file.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as err:
+        print(f"Cannot read {args.old_file}: {err}", file=sys.stderr)
+        return 1
+    weeks = migrate.convert(old)
     args.data_file.parent.mkdir(parents=True, exist_ok=True)
     args.data_file.write_text(json.dumps(weeks, indent=1, ensure_ascii=False), encoding="utf-8")
     print(f"Migrated {len(weeks)} weeks to {args.data_file}")
